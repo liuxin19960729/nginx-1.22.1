@@ -1,0 +1,7 @@
+.vsocde/
+bin/
+qoder/
+objs/
+*.o
+*.so
+*.a
