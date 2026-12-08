@@ -8,7 +8,7 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 
-
+// daemon  标准输入 输出 不打印
 ngx_int_t
 ngx_daemon(ngx_log_t *log)
 {

@@ -207,7 +207,7 @@ main(int argc, char *const *argv)
     if (ngx_strerror_init() != NGX_OK) {
         return 1;
     }
-    // 
+    // 解析命令行
     if (ngx_get_options(argc, argv) != NGX_OK) {
         return 1;
     }
@@ -288,7 +288,7 @@ main(int argc, char *const *argv)
     if (ngx_preinit_modules() != NGX_OK) {
         return 1;
     }
-
+    // 配置 内存池 模块 初始化
     cycle = ngx_init_cycle(&init_cycle);
     if (cycle == NULL) {
         if (ngx_test_config) {
@@ -340,7 +340,7 @@ main(int argc, char *const *argv)
     }
 
 #if !(NGX_WIN32)
-
+    // 注册信号处理
     if (ngx_init_signals(cycle->log) != NGX_OK) {
         return 1;
     }
@@ -359,6 +359,7 @@ main(int argc, char *const *argv)
 
 #endif
 
+    // pidfile 文件创建
     if (ngx_create_pidfile(&ccf->pid, cycle->log) != NGX_OK) {
         return 1;
     }
@@ -380,7 +381,7 @@ main(int argc, char *const *argv)
         ngx_single_process_cycle(cycle);
 
     } else {
-        ngx_master_process_cycle(cycle);
+        ngx_master_process_cycle(cycle);// master worker
     }
 
     return 0;
@@ -746,6 +747,7 @@ ngx_exec_new_binary(ngx_cycle_t *cycle, char *const *argv)
 }
 
 
+/**解析命令行 -s -t -c .. */
 static ngx_int_t
 ngx_get_options(int argc, char *const *argv)
 {
@@ -755,7 +757,7 @@ ngx_get_options(int argc, char *const *argv)
     for (i = 1; i < argc; i++) {
 
         p = (u_char *) argv[i];
-
+        // 判断是否 是以 - 开头的参数
         if (*p++ != '-') {
             ngx_log_stderr(0, "invalid option: \"%s\"", argv[i]);
             return NGX_ERROR;
@@ -780,11 +782,11 @@ ngx_get_options(int argc, char *const *argv)
                 ngx_show_configure = 1;
                 break;
 
-            case 't':
+            case 't':// test configuration and exit
                 ngx_test_config = 1;
                 break;
 
-            case 'T':
+            case 'T':// test configuration dump it and exit
                 ngx_test_config = 1;
                 ngx_dump_config = 1;
                 break;
@@ -793,7 +795,7 @@ ngx_get_options(int argc, char *const *argv)
                 ngx_quiet_mode = 1;
                 break;
 
-            case 'p':
+            case 'p':// 例如 nginx -p /usr/local/nginx 设置路径前缀
                 if (*p) {
                     ngx_prefix = p;
                     goto next;
@@ -807,7 +809,7 @@ ngx_get_options(int argc, char *const *argv)
                 ngx_log_stderr(0, "option \"-p\" requires directory name");
                 return NGX_ERROR;
 
-            case 'e':
+            case 'e':// 例如 nginx -e logs/error.log
                 if (*p) {
                     ngx_error_log = p;
 
@@ -825,7 +827,7 @@ ngx_get_options(int argc, char *const *argv)
 
                 goto next;
 
-            case 'c':
+            case 'c': // 例如 nginx -c conf/nginx.conf
                 if (*p) {
                     ngx_conf_file = p;
                     goto next;
@@ -839,7 +841,7 @@ ngx_get_options(int argc, char *const *argv)
                 ngx_log_stderr(0, "option \"-c\" requires file name");
                 return NGX_ERROR;
 
-            case 'g':
+            case 'g': // 全局指令
                 if (*p) {
                     ngx_conf_params = p;
                     goto next;
@@ -853,7 +855,7 @@ ngx_get_options(int argc, char *const *argv)
                 ngx_log_stderr(0, "option \"-g\" requires parameter");
                 return NGX_ERROR;
 
-            case 's':
+            case 's':// 例如 nginx -s stop
                 if (*p) {
                     ngx_signal = (char *) p;
 

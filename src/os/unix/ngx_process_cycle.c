@@ -83,7 +83,7 @@ ngx_master_process_cycle(ngx_cycle_t *cycle)
     ngx_uint_t         live;
     ngx_msec_t         delay;
     ngx_core_conf_t   *ccf;
-
+    // 信号注册
     sigemptyset(&set);
     sigaddset(&set, SIGCHLD);
     sigaddset(&set, SIGALRM);
@@ -126,9 +126,10 @@ ngx_master_process_cycle(ngx_cycle_t *cycle)
 
 
     ccf = (ngx_core_conf_t *) ngx_get_conf(cycle->conf_ctx, ngx_core_module);
-
+    // worker 进程创建和启动
     ngx_start_worker_processes(cycle, ccf->worker_processes,
                                NGX_PROCESS_RESPAWN);
+    // 缓存进程创建和启动
     ngx_start_cache_manager_processes(cycle, 0);
 
     ngx_new_binary = 0;

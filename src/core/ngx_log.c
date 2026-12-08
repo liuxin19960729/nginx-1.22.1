@@ -434,7 +434,7 @@ ngx_log_open_default(ngx_cycle_t *cycle)
     return NGX_OK;
 }
 
-
+/**stderr 从定向 */
 ngx_int_t
 ngx_log_redirect_stderr(ngx_cycle_t *cycle)
 {
